@@ -40,7 +40,7 @@ function defaultLoopId(workspaceRoot) {
 }
 
 function ensureDirFor(filePath) {
-  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  fs.mkdirSync(path.dirname(filePath), { recursive: true, mode: 0o700 });
 }
 
 function relToWorkspace(absPath, workspaceRoot) {
@@ -50,7 +50,7 @@ function relToWorkspace(absPath, workspaceRoot) {
 
 function writeJson(filePath, data) {
   ensureDirFor(filePath);
-  fs.writeFileSync(filePath, JSON.stringify(data, null, 2));
+  fs.writeFileSync(filePath, JSON.stringify(data, null, 2), { mode: 0o600 });
 }
 
 function readJson(filePath) {
@@ -301,7 +301,7 @@ async function runCodexIteration({
 
   let stdout = "";
   let stderr = "";
-  const eventsStream = jsonlPath ? fs.createWriteStream(jsonlPath) : null;
+  const eventsStream = jsonlPath ? fs.createWriteStream(jsonlPath, { mode: 0o600 }) : null;
 
   child.stdout.on("data", (data) => {
     const text = data.toString();

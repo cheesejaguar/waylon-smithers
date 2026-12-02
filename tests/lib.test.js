@@ -107,6 +107,14 @@ describe("lib.js", () => {
       const result = lib.readJson(filePath);
       expect(result).toEqual(data);
     });
+
+    const testPosix = process.platform === "win32" ? test.skip : test;
+    testPosix("creates private directories and state files", () => {
+      const filePath = path.join(tmpDir, "private-run", "state.json");
+      lib.writeJson(filePath, { prompt: "synthetic task" });
+      expect(fs.statSync(path.dirname(filePath)).mode & 0o077).toBe(0);
+      expect(fs.statSync(filePath).mode & 0o077).toBe(0);
+    });
   });
 
   describe("loadState", () => {
